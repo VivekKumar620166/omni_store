@@ -1,0 +1,29 @@
+name: offline_storage_core
+description: >
+  Offline-first Drift (SQLite/WASM) storage, AES-256-GCM encrypted emergency
+  backups, secure vault, reactive KV settings, and outbox sync engine.
+version: 0.1.0
+homepage: https://github.com/sunilhp/pcdsuites-mobile-app
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cryptography: ^2.7.0
+  drift: ^2.22.0
+  drift_flutter: ^0.2.4
+  flutter_secure_storage: ^9.2.2
+  hive_flutter: ^1.1.0
+  path: ^1.9.0
+  path_provider: ^2.1.4
+  sqlite3_flutter_libs: ^0.5.24
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.4.13
+  drift_dev: ^2.22.0
+  flutter_lints: ^5.0.0
