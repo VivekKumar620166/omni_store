@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:offline_storage_core/offline_storage_core.dart';
+import 'package:omni_store/omni_store.dart';
 
 void main() {
   OfflineStorageLogger.global = OfflineStorageLogger.debugDefault;
