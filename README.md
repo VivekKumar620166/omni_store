@@ -1,4 +1,4 @@
-# offline_storage_core
+# omni_store
 
 Production-ready offline-first storage and sync engine for Flutter (Android, iOS, macOS, Windows, Linux, and Web WASM).
 
@@ -15,7 +15,7 @@ Production-ready offline-first storage and sync engine for Flutter (Android, iOS
 ## Quick Start
 
 ```dart
-import 'package:offline_storage_core/offline_storage_core.dart';
+import 'package:omni_store/omni_store.dart';
 
 Future<void> main() async {
   OfflineStorageLogger.global = OfflineStorageLogger.debugDefault;
