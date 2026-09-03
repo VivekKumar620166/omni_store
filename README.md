@@ -3,26 +3,26 @@
 [![pub package](https://img.shields.io/pub/v/omni_store.svg)](https://pub.dev/packages/omni_store)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**Offline-first storage, reactive key-value cache, hardware-backed security, AES-256-GCM backups, and priority outbox sync for Flutter.**
+Unified offline-first storage, reactive key-value cache, hardware-backed security, AES-256-GCM encrypted backups, and priority outbox synchronization for Flutter.
 
-Built on top of **Drift (SQLite FFI + WAL)** on native platforms and **SQLite WASM + IndexedDB** on Web, `omni_store` unifies structured SQL, reactive key-value preferences, media caching, and reliable background synchronization under one clean API.
-
----
-
-## Features
-
-- **Cross-Platform**: Android, iOS, macOS, Windows, Linux, and Web (WASM + Service Worker).
-- **ACID SQLite + Background Isolate**: Safe concurrent reads/writes with WAL mode and zero UI jank.
-- **Reactive Key-Value Store**: `SettingsDao.watchValue()` streams live updates for any key with optional TTL expiration.
-- **Optional Encryption-at-Rest**: Pass `encryptionKey` to `openPlatformDatabase()` for SQLCipher / SQLite3MC (`PRAGMA key` + `PRAGMA cipher_version` verification).
-- **AES-256-GCM Emergency Backups**: Export and restore user-scoped outbox mutations encrypted with `PBKDF2-HMAC-SHA256` (310,000 iterations) + AAD.
-- **Hardware-Backed Secure Vault**: Store tokens and secrets safely in KeyStore, Keychain, DPAPI, or WebCrypto.
-- **Outbox Sync Engine & DLQ**: Priority-ordered queue, exponential backoff, clock-skew tracking, and `SyncStatusBanner` widget.
-- **Zero App Coupling**: Customize logging (`OfflineStorageLogger`), keys (`OfflineStorageKeys`), and UI theme (`SyncBannerTheme`).
+Built on Drift (SQLite FFI with WAL) on native platforms and SQLite WASM with IndexedDB on Web, `omni_store` brings structured SQL, reactive key-value preferences, bounded media caching, and reliable background sync into a single, dependency-free package.
 
 ---
 
-## Getting Started
+## Core Capabilities
+
+- **Cross-Platform Engine**: Runs on Android, iOS, macOS, Windows, Linux, and Web (WASM + Service Worker).
+- **ACID SQLite and Background Isolates**: Safe concurrent reads and writes using WAL mode without blocking the UI thread.
+- **Reactive Key-Value Store**: Watch individual keys with `SettingsDao.watchValue()` and automatic TTL expiration.
+- **Optional Encryption-at-Rest**: Pass an `encryptionKey` to `openPlatformDatabase()` for SQLCipher or SQLite3MC with `PRAGMA cipher_version` verification.
+- **AES-256-GCM Emergency Backups**: Export and restore user-scoped outbox mutations protected by PBKDF2-HMAC-SHA256 (310,000 iterations) and authenticated AAD.
+- **Hardware-Backed Secure Vault**: Store tokens and session secrets in Android KeyStore, Apple Keychain, Windows DPAPI, or WebCrypto.
+- **Priority Outbox Sync Engine**: Exponential backoff, dead-letter queue handling, server-client clock skew tracking, and a customizable `SyncStatusBanner` widget.
+- **Zero App Coupling**: Inject custom logging (`OfflineStorageLogger`), storage keys (`OfflineStorageKeys`), and banner themes (`SyncBannerTheme`).
+
+---
+
+## Installation
 
 Add `omni_store` to your `pubspec.yaml`:
 
@@ -31,7 +31,7 @@ dependencies:
   omni_store: ^0.1.1
 ```
 
-Or install via CLI:
+Or install from the command line:
 
 ```bash
 flutter pub add omni_store
@@ -39,9 +39,9 @@ flutter pub add omni_store
 
 ---
 
-## Usage
+## Quick Start
 
-### 1. Initialize Database & Logger
+### 1. Initialize Database and Logger
 
 ```dart
 import 'package:omni_store/omni_store.dart';
@@ -51,7 +51,7 @@ Future<void> main() async {
 
   final db = AppDatabase(
     openPlatformDatabase(
-      name: 'my_app_offline',
+      name: 'app_offline_db',
       // Optional: enable SQLCipher / SQLite3MC encryption-at-rest
       // encryptionKey: await vault.read('db_key'),
     ),
@@ -59,10 +59,9 @@ Future<void> main() async {
 }
 ```
 
-### 2. Reactive Key-Value Store (with TTL)
+### 2. Reactive Key-Value Store with TTL
 
 ```dart
-// Write a value with optional expiration
 await db.settingsDao.setRawValue(
   namespace: 'prefs',
   key: 'dark_mode',
@@ -71,11 +70,10 @@ await db.settingsDao.setRawValue(
   ttl: const Duration(hours: 24),
 );
 
-// Watch a single key reactively
 db.settingsDao
     .watchValue<bool>(namespace: 'prefs', key: 'dark_mode')
     .listen((isDark) {
-  print('Dark mode: $isDark');
+  // React to key updates automatically
 });
 ```
 
@@ -84,12 +82,10 @@ db.settingsDao
 ```dart
 final backup = EmergencyBackupService(db, vault);
 
-// Export encrypted JSON envelope
 final encryptedJson = await backup.exportPendingOutboxJson(
   passphrase: 'your-strong-passphrase-12+',
 );
 
-// Restore on another device or after recovery
 await backup.restorePendingOutboxJson(
   encryptedJson,
   passphrase: 'your-strong-passphrase-12+',
@@ -114,4 +110,4 @@ SyncStatusBanner(
 
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE) for full details.
