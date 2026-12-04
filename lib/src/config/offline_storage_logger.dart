@@ -1,4 +1,4 @@
-gimport 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 /// Pluggable logger interface for offline storage components.
 ///
