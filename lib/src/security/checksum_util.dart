@@ -24,13 +24,11 @@ abstract final class ChecksumUtil {
 
   static Object? _normalize(Object? value) {
     if (value is Map) {
+      final entries = value.entries.toList()
+        ..sort((a, b) => a.key.toString().compareTo(b.key.toString()));
       final sorted = <String, Object?>{};
-      final keys = value.keys.map((k) => k.toString()).toList()..sort();
-      for (final key in keys) {
-        final originalKey = value.containsKey(key)
-            ? key
-            : value.keys.firstWhere((k) => k.toString() == key);
-        sorted[key] = _normalize(value[originalKey]);
+      for (final entry in entries) {
+        sorted[entry.key.toString()] = _normalize(entry.value);
       }
       return sorted;
     }

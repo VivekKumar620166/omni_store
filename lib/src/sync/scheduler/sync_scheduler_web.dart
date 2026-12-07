@@ -56,13 +56,25 @@ class WebSyncScheduler implements SyncScheduler {
         final ctor = global.getProperty<JSFunction>('BroadcastChannel'.toJS);
         _broadcastChannel = ctor.callAsConstructor<JSObject>(_channelName.toJS);
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      OfflineStorageLogger.global.warning(
+        'BroadcastChannel unavailable; cross-tab sync notifications disabled',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   void _notifySiblingTabs() {
     try {
       _broadcastChannel?.callMethod('postMessage'.toJS, 'sync_completed'.toJS);
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      OfflineStorageLogger.global.debug(
+        'Failed to notify sibling tabs of sync completion',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   @override
@@ -127,8 +139,13 @@ class WebSyncScheduler implements SyncScheduler {
         );
         await registerPromise.toDart;
       }
-    } catch (_) {
+    } catch (error, stackTrace) {
       // Safari / Firefox fallback runs safely on tab reopen + visibilitychange.
+      OfflineStorageLogger.global.debug(
+        'Background Sync API unavailable; relying on tab reopen fallback',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -179,8 +196,13 @@ class WebSyncScheduler implements SyncScheduler {
           store.callMethod('put'.toJS, entry.jsify());
         }).toJS,
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
       // IndexedDB may be unavailable in restricted/private browsing contexts.
+      OfflineStorageLogger.global.debug(
+        'Unable to mirror outbox entry to IndexedDB',
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -191,7 +213,13 @@ class WebSyncScheduler implements SyncScheduler {
     _periodicTimer?.cancel();
     try {
       _broadcastChannel?.callMethod('close'.toJS);
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      OfflineStorageLogger.global.debug(
+        'Failed to close BroadcastChannel on dispose',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
     _networkSub = null;
     _periodicTimer = null;
     _broadcastChannel = null;
